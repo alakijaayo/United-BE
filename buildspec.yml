@@ -7,13 +7,12 @@ phases:
   build:
     commands:
       - mvn clean install
-  post_build:
-    commands:
-      - echo Build completed
+      - cp target/United-BE-0.0.1-SNAPSHOT.jar target/app.jar
+      - zip -j target/lambda.zip lambda/run.sh target/app.jar
+      - VERSION=$(aws lambda update-function-code --function-name united-quiz --zip-file fileb://target/lambda.zip --publish --query Version --output text)
+      - aws lambda wait published-version-active --function-name united-quiz --qualifier $VERSION
+      - aws lambda update-alias --function-name united-quiz --name live --function-version $VERSION
 artifacts:
   files:
-    - target/*.jar
-    - scripts/*.sh
-    - appspec.yml
-    - src/main/resources/data/*.json
+    - target/lambda.zip
   discard-paths: yes

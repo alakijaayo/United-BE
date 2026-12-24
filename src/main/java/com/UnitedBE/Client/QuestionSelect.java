@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 public class QuestionSelect {
 
   @SuppressWarnings("unchecked")
-  public HashMap<String, String> getQuestion(Object questions, Integer index) {
-    List<HashMap<String, String>> list = (List<HashMap<String, String>>) questions;
+  public HashMap<String, Object> getQuestion(Object questions, Integer index) {
+    List<HashMap<String, Object>> list = (List<HashMap<String, Object>>) questions;
 
     return list.get(index);
   }

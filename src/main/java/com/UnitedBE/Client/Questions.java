@@ -22,26 +22,26 @@ public class Questions {
   @Autowired
   GameStore gameStore;
 
-  public HashMap<String, String> levelQuestion(String level, String environment, String gameId) {
+  public HashMap<String, Object> levelQuestion(String level, String environment, String gameId) {
     QuestionData game = findGame(gameId);
     if (game.getCurrentQuestion() != null && level.equals(game.getUserLevel())) {
       return game.getCurrentQuestion();
     }
 
-    HashMap<String, String> question = nextQuestion(game, level, environment);
+    HashMap<String, Object> question = nextQuestion(game, level);
     question.put("score", game.getScoreCount().toString());
     question.remove("correct");
     game.setCurrentQuestion(question);
+    gameStore.save(gameId, game);
     return question;
   }
 
-  private HashMap<String, String> nextQuestion(QuestionData game, String level, String environment) {
-    game.setUserEnvironment(environment);
+  private HashMap<String, Object> nextQuestion(QuestionData game, String level) {
     game.setUserLevel(level);
     game.setQuestionCount();
 
-    List<?> questions = getFileData.selectFile(level, environment);
-    HashMap<String, String> question = questionSelect.getQuestion(questions, game.selectNumber(questions.size()));
+    List<?> questions = getFileData.selectFile(level);
+    HashMap<String, Object> question = questionSelect.getQuestion(questions, game.selectNumber(questions.size()));
     question.put("questionCount", game.getQuestionCount().toString());
     return question;
   }
@@ -50,6 +50,7 @@ public class Questions {
     QuestionData game = findGame(gameId);
     HashMap<String, String> response = getFileData.checkAnswer(game, body);
     game.setCurrentQuestion(null);
+    gameStore.save(gameId, game);
     return response;
   }
 

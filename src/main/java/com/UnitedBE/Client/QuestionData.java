@@ -9,10 +9,9 @@ public class QuestionData {
   Integer scoreCount = 0;
   Integer questionCount = 0;
   Random rn = new Random();
-  String userEnvironment;
   String userLevel;
   String correctAnswer;
-  HashMap<String, String> currentQuestion;
+  HashMap<String, Object> currentQuestion;
   ArrayList<Integer> questionsSelected = new ArrayList<Integer>();
   volatile Instant lastUsed = Instant.now();
 
@@ -28,10 +27,6 @@ public class QuestionData {
     this.userLevel = level;
   } 
 
-  public void setUserEnvironment(String environment) {
-    this.userEnvironment = environment;
-  }
-
   public void setCorrectAnswer(String correctAnswer) {
     this.correctAnswer = correctAnswer;
   }
@@ -40,20 +35,16 @@ public class QuestionData {
     return correctAnswer;
   }
 
-  public void setCurrentQuestion(HashMap<String, String> currentQuestion) {
+  public void setCurrentQuestion(HashMap<String, Object> currentQuestion) {
     this.currentQuestion = currentQuestion;
   }
 
-  public HashMap<String, String> getCurrentQuestion() {
+  public HashMap<String, Object> getCurrentQuestion() {
     return currentQuestion;
   }
 
   public String getUserLevel() {
     return userLevel;
-  }
-
-  public String getUserEnvrironment() {
-    return userEnvironment;
   }
 
   public void setQuestionCount() {
@@ -70,6 +61,10 @@ public class QuestionData {
 
   public Integer getScoreCount() {
     return scoreCount;
+  }
+
+  public ArrayList<Integer> getQuestionsSelected() {
+    return questionsSelected;
   }
 
   public Integer selectNumber(int total) {

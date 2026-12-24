@@ -1,6 +1,6 @@
 package com.UnitedBE.Client;
 
-import java.nio.file.Paths;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,15 +22,10 @@ public class GetFileData {
   QuestionSelect questionSelect;
 
   
-  public List<?> selectFile(String level, String environment) {
-    String url;
-    if(environment.equals("development")) {
-      url = "src/main/resources/data/" + level + ".json";
-    } else {
-      url = "/home/ec2-user/server/" + level + ".json";
-    }
-    
-    Map<?, ?> map = mapper.readValue(Paths.get(url).toFile(), Map.class);
+  public List<?> selectFile(String level) {
+    InputStream file = GetFileData.class.getResourceAsStream("/data/" + level + ".json");
+
+    Map<?, ?> map = mapper.readValue(file, Map.class);
     return (List<?>) map.get(level);
   }
 
@@ -45,17 +40,18 @@ public class GetFileData {
     Integer number = answer.get("number").asInt() - 1;
     String userChoice = answer.get("userChoice").asString();
 
-    Object data = selectFile(questionData.getUserLevel(), questionData.getUserEnvrironment());
-    HashMap<String, String> question = questionSelect.getQuestion(data, number);
+    Object data = selectFile(questionData.getUserLevel());
+    HashMap<String, Object> question = questionSelect.getQuestion(data, number);
+    String correct = (String) question.get("correct");
     HashMap<String, String> response = new HashMap<>();
     response.put("level", "/" + questionData.getUserLevel());
-    questionData.setCorrectAnswer(question.get("correct"));
-    if (question.get("correct").equals(userChoice)) {
+    questionData.setCorrectAnswer(correct);
+    if (correct.equals(userChoice)) {
       questionData.setScoreCount();
       response.put("url", "/correct");
     } else {
       response.put("url", "/incorrect");
-      response.put("answer", question.get("correct"));
+      response.put("answer", correct);
     } 
     
     response.put("score", questionData.getScoreCount().toString());
