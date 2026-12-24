@@ -22,7 +22,7 @@ public class Questions {
   @Autowired
   GameStore gameStore;
 
-  public HashMap<String, Object> levelQuestion(String level, String environment, String gameId) {
+  public HashMap<String, Object> levelQuestion(String level, String gameId) {
     QuestionData game = findGame(gameId);
     if (game.getCurrentQuestion() != null && level.equals(game.getUserLevel())) {
       return game.getCurrentQuestion();

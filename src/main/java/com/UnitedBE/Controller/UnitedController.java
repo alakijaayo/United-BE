@@ -35,19 +35,19 @@ public class UnitedController {
       return ResponseEntity.ok(question.getGame(gameId));
   }
 
-  @GetMapping("/easy/{environment}/{gameId}")
-    public ResponseEntity<Object> easyQuestion(@PathVariable String environment, @PathVariable String gameId) {
-      return ResponseEntity.ok(question.levelQuestion("easy", environment, gameId));
+  @GetMapping("/easy/{gameId}")
+    public ResponseEntity<Object> easyQuestion(@PathVariable String gameId) {
+      return ResponseEntity.ok(question.levelQuestion("easy", gameId));
   }
 
-  @GetMapping("/medium/{environment}/{gameId}")
-    public ResponseEntity<Object> mediumQuestion(@PathVariable String environment, @PathVariable String gameId) {
-      return ResponseEntity.ok(question.levelQuestion("medium", environment, gameId));
+  @GetMapping("/medium/{gameId}")
+    public ResponseEntity<Object> mediumQuestion(@PathVariable String gameId) {
+      return ResponseEntity.ok(question.levelQuestion("medium", gameId));
   }
 
-  @GetMapping("/hard/{environment}/{gameId}")
-    public ResponseEntity<Object> hardQuestion(@PathVariable String environment, @PathVariable String gameId) {
-      return ResponseEntity.ok(question.levelQuestion("hard", environment, gameId));
+  @GetMapping("/hard/{gameId}")
+    public ResponseEntity<Object> hardQuestion(@PathVariable String gameId) {
+      return ResponseEntity.ok(question.levelQuestion("hard", gameId));
   }
 
   @PostMapping("/checkAnswer/{gameId}")
