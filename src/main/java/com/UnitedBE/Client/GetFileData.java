@@ -37,7 +37,7 @@ public class GetFileData {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Answer is not valid JSON", e);
     }
 
-    Integer number = answer.get("number").asInt() - 1;
+    Integer number = (Integer) questionData.getCurrentQuestion().get("number") - 1;
     String userChoice = answer.get("userChoice").asString();
 
     Object data = selectFile(questionData.getUserLevel());

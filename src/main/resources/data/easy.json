@@ -425,12 +425,12 @@
     },
     {
       "number": 48,
-      "question": "As of July 2025, who is the current Manchester United Manager?",
-      "option_a": "Jose Mourinho",
+      "question": "As of December 2026, who is the current Manchester United Manager?",
+      "option_a": "Mauricio Pochettino",
       "option_b": "Pep Guardiola",
       "option_c": "Jurgen Klopp",
       "option_d": "Ruben Amorim",
-      "correct": "Ruben Amorim"
+      "correct": "Mauricio Pochettino"
     },
     {
       "number": 49,
@@ -560,7 +560,7 @@
     },
     {
       "number": 63,
-      "question": "As of July 2025, who is the current captain of United's Womens team?",
+      "question": "As of December 2026, who is the current captain of United's Womens team?",
       "option_a": "Leah Galton",
       "option_b": "Maya Le Tissier",
       "option_c": "Celin Bizet",
@@ -947,7 +947,7 @@
     },
     {
       "number": 106,
-      "question": "As of July 2025, what is the highest position United Women's team have finished in the WSL?",
+      "question": "As of December 2026, what is the highest position United Women's team have finished in the WSL?",
       "option_a": "2nd",
       "option_b": "3rd",
       "option_c": "4th",

@@ -2,7 +2,6 @@ package com.UnitedBE.Client;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Random;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,7 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class Questions {
-  Random rn = new Random();
+  private static final int QUIZ_LENGTH = 25;
   
   @Autowired
   QuestionSelect questionSelect;
@@ -24,8 +23,14 @@ public class Questions {
 
   public HashMap<String, Object> levelQuestion(String level, String gameId) {
     QuestionData game = findGame(gameId);
-    if (game.getCurrentQuestion() != null && level.equals(game.getUserLevel())) {
+    if (game.getUserLevel() != null && !level.equals(game.getUserLevel())) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Game is on another level");
+    }
+    if (game.getCurrentQuestion() != null) {
       return game.getCurrentQuestion();
+    }
+    if (game.getQuestionCount() == QUIZ_LENGTH) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Quiz is finished");
     }
 
     HashMap<String, Object> question = nextQuestion(game, level);
@@ -48,6 +53,10 @@ public class Questions {
 
   public HashMap<String, String> checkAnswer(String body, String gameId) {
     QuestionData game = findGame(gameId);
+    if (game.getCurrentQuestion() == null) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Question already answered");
+    }
+
     HashMap<String, String> response = getFileData.checkAnswer(game, body);
     game.setCurrentQuestion(null);
     gameStore.save(gameId, game);
