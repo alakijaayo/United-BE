@@ -1,22 +1,28 @@
 package com.UnitedBE.Client;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Random;
 
-import org.springframework.stereotype.Component;
-
-@Component
 public class QuestionData {
   Integer scoreCount = 0;
   Integer questionCount = 0;
-  Integer number = 99;
   Random rn = new Random();
   String userEnvironment;
   String userLevel;
   String correctAnswer;
+  HashMap<String, String> currentQuestion;
   ArrayList<Integer> questionsSelected = new ArrayList<Integer>();
-  HashMap<String, String> response = new HashMap<>();
+  volatile Instant lastUsed = Instant.now();
+
+  public void setLastUsed(Instant lastUsed) {
+    this.lastUsed = lastUsed;
+  }
+
+  public Instant getLastUsed() {
+    return lastUsed;
+  }
 
   public void setUserLevel(String level) {
     this.userLevel = level;
@@ -28,6 +34,18 @@ public class QuestionData {
 
   public void setCorrectAnswer(String correctAnswer) {
     this.correctAnswer = correctAnswer;
+  }
+
+  public String getCorrectAnswer() {
+    return correctAnswer;
+  }
+
+  public void setCurrentQuestion(HashMap<String, String> currentQuestion) {
+    this.currentQuestion = currentQuestion;
+  }
+
+  public HashMap<String, String> getCurrentQuestion() {
+    return currentQuestion;
   }
 
   public String getUserLevel() {
@@ -54,48 +72,18 @@ public class QuestionData {
     return scoreCount;
   }
 
-  public Integer selectNumber() {
-    Integer newNumber = rn.nextInt(number);
+  public Integer selectNumber(int total) {
+    Integer newNumber = rn.nextInt(total);
     if (questionCount <=1) {
       questionsSelected.clear();
     }
 
     if (questionsSelected.contains(newNumber)) {
-      selectNumber();
+      selectNumber(total);
     } else {
       questionsSelected.add(newNumber);
     }
 
     return questionsSelected.get(questionsSelected.size() -1);
   }
-
-  public HashMap<String, String> resetScoreCount() {
-    response.clear();
-    questionCount = 0;
-    scoreCount = 0;
-    response.put("score", scoreCount.toString());
-    response.put("questionCount", questionCount.toString());
-    return response;
-  }
-
-  public HashMap<String, String> setScore(String userQuestion, String score, String pathname) {
-    response.clear();
-
-    if ((pathname.equals( "easy")) || (pathname.equals("medium")) || pathname.equals("hard")) {
-        questionsSelected.remove(questionsSelected.size() - 1);
-        questionCount -= 1;
-      } else {
-        if (pathname.equals("incorrect")) {
-          response.put("answer", correctAnswer);
-        }
-        questionCount = Integer.parseInt(userQuestion);
-      }
-      scoreCount = Integer.parseInt(score);
-      
-      response.put("score", scoreCount.toString());
-      response.put("link", "/" + userLevel);
-      response.put("questionCount", questionCount.toString());
-    return response;
-  }
 }
-
