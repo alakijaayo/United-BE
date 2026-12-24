@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.UnitedBE.Client.GameStore;
+import com.UnitedBE.Client.Leaderboard;
 import com.UnitedBE.Client.Questions;
 
 
@@ -24,6 +25,9 @@ public class UnitedController {
 
   @Autowired
   GameStore gameStore;
+
+  @Autowired
+  Leaderboard leaderboard;
 
   @PostMapping("/start")
     public ResponseEntity<Object> start() {
@@ -54,4 +58,14 @@ public class UnitedController {
     public ResponseEntity<Object> checkAnswer(@RequestBody String answer, @PathVariable String gameId) {
       return ResponseEntity.ok(question.checkAnswer(answer, gameId));
   }
+
+  @PostMapping("/score/{gameId}")
+  public ResponseEntity<Object> saveScore(@RequestBody Map<String, String> body, @PathVariable String gameId) {
+    return ResponseEntity.ok(leaderboard.save(gameId, body.get("name")));
+}
+
+@GetMapping("/leaderboard/{level}")
+  public ResponseEntity<Object> leaderboard(@PathVariable String level) {
+    return ResponseEntity.ok(leaderboard.top(level));
+}
 }

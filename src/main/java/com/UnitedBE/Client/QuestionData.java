@@ -14,6 +14,7 @@ public class QuestionData {
   HashMap<String, Object> currentQuestion;
   ArrayList<Integer> questionsSelected = new ArrayList<Integer>();
   volatile Instant lastUsed = Instant.now();
+  Instant finishedAt;
 
   public void setLastUsed(Instant lastUsed) {
     this.lastUsed = lastUsed;
@@ -21,6 +22,14 @@ public class QuestionData {
 
   public Instant getLastUsed() {
     return lastUsed;
+  }
+
+  public void setFinishedAt(Instant finishedAt) {
+    this.finishedAt = finishedAt;
+  }
+
+  public Instant getFinishedAt() {
+    return finishedAt;
   }
 
   public void setUserLevel(String level) {

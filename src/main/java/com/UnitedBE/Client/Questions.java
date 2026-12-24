@@ -1,5 +1,6 @@
 package com.UnitedBE.Client;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 
@@ -59,6 +60,9 @@ public class Questions {
 
     HashMap<String, String> response = getFileData.checkAnswer(game, body);
     game.setCurrentQuestion(null);
+    if (game.getQuestionCount() == QUIZ_LENGTH) {
+      game.setFinishedAt(Instant.now());
+    }
     gameStore.save(gameId, game);
     return response;
   }
@@ -73,7 +77,7 @@ public class Questions {
     return response;
   }
 
-  private QuestionData findGame(String gameId) {
+  QuestionData findGame(String gameId) {
     QuestionData game = gameStore.get(gameId);
     if (game == null) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found");
