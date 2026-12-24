@@ -1,5 +1,7 @@
 package com.UnitedBE.Controller;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.UnitedBE.Client.GameStore;
 import com.UnitedBE.Client.Questions;
 
 
@@ -19,35 +22,36 @@ public class UnitedController {
   @Autowired
   Questions question;
 
-  @GetMapping("/easy/{environment}")
-    public ResponseEntity<Object> easyQuestion(@PathVariable String environment) {
-      return ResponseEntity.ok(question.levelQuestion("easy", environment));
+  @Autowired
+  GameStore gameStore;
+
+  @PostMapping("/start")
+    public ResponseEntity<Object> start() {
+      return ResponseEntity.ok(Map.of("gameId", gameStore.create()));
   }
 
-  @GetMapping("/medium/{environment}")
-    public ResponseEntity<Object> mediumQuestion(@PathVariable String environment) {
-      return ResponseEntity.ok(question.levelQuestion("medium", environment));
+  @GetMapping("/game/{gameId}")
+    public ResponseEntity<Object> game(@PathVariable String gameId) {
+      return ResponseEntity.ok(question.getGame(gameId));
   }
 
-  @GetMapping("/hard/{environment}")
-    public ResponseEntity<Object> hardQuestion(@PathVariable String environment) {
-      return ResponseEntity.ok(question.levelQuestion("hard", environment));
+  @GetMapping("/easy/{environment}/{gameId}")
+    public ResponseEntity<Object> easyQuestion(@PathVariable String environment, @PathVariable String gameId) {
+      return ResponseEntity.ok(question.levelQuestion("easy", environment, gameId));
   }
 
-  @GetMapping("/setScore/{questionCount}/{score}/{pathname}") 
-    public ResponseEntity<Object> setScore(@PathVariable String questionCount, @PathVariable String score, @PathVariable String pathname) {
-      return ResponseEntity.ok(question.setScore(questionCount, score, pathname));
-    }
-  
-
-  @PostMapping("/checkAnswer")
-    public ResponseEntity<Object> checkAnswer(@RequestBody String answer) {
-      return ResponseEntity.ok(question.checkAnswer(answer));
+  @GetMapping("/medium/{environment}/{gameId}")
+    public ResponseEntity<Object> mediumQuestion(@PathVariable String environment, @PathVariable String gameId) {
+      return ResponseEntity.ok(question.levelQuestion("medium", environment, gameId));
   }
 
-  @PostMapping("/clear")
-    public ResponseEntity<Object>reset() {
-      return ResponseEntity.ok(question.resetNumbers());
+  @GetMapping("/hard/{environment}/{gameId}")
+    public ResponseEntity<Object> hardQuestion(@PathVariable String environment, @PathVariable String gameId) {
+      return ResponseEntity.ok(question.levelQuestion("hard", environment, gameId));
   }
-  
+
+  @PostMapping("/checkAnswer/{gameId}")
+    public ResponseEntity<Object> checkAnswer(@RequestBody String answer, @PathVariable String gameId) {
+      return ResponseEntity.ok(question.checkAnswer(answer, gameId));
+  }
 }

@@ -1,32 +1,28 @@
 package com.UnitedBE.Client;
 
-import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
+import org.springframework.web.server.ResponseStatusException;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class GetFileData {
-  Map<?, ?> map;
-  Object questions;
-  JSONParser getAnswer = new JSONParser();
-  Integer number;
-  String userChoice;
-  HashMap<String, String> response = new HashMap<>();
+  private final ObjectMapper mapper = new ObjectMapper();
 
   @Autowired
   QuestionSelect questionSelect;
 
   
-  public Object selectFile(String level, String environment) {
+  public List<?> selectFile(String level, String environment) {
     String url;
     if(environment.equals("development")) {
       url = "src/main/resources/data/" + level + ".json";
@@ -34,31 +30,24 @@ public class GetFileData {
       url = "/home/ec2-user/server/" + level + ".json";
     }
     
-    ObjectMapper mapper = new ObjectMapper();
-    try {
-      map = mapper.readValue(Paths.get(url).toFile(), Map.class);
-    } catch (IOException e) {
-      System.out.println(e);
-    }
-
-    questions = map.get(level);
-    return questions;
+    Map<?, ?> map = mapper.readValue(Paths.get(url).toFile(), Map.class);
+    return (List<?>) map.get(level);
   }
 
   public HashMap<String, String> checkAnswer(QuestionData questionData, String body) {   
+    JsonNode answer;
     try {
-      JSONObject answer = (JSONObject) getAnswer.parse(body);
-      number = (int) (long) answer.get("number") - 1; 
-      userChoice = (String) answer.get("userChoice");
-    } catch (ParseException e) {
-      System.out.println(e);
+      answer = mapper.readTree(body);
+    } catch (JacksonException e) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Answer is not valid JSON", e);
     }
 
-    Object data = selectFile(questionData.getUserLevel(), questionData.getUserEnvrironment());
-    questionSelect.convertObjectToList(data);
+    Integer number = answer.get("number").asInt() - 1;
+    String userChoice = answer.get("userChoice").asString();
 
-    HashMap<String, String> question = questionSelect.checkQuestionAnswer(number);
-    response.clear();
+    Object data = selectFile(questionData.getUserLevel(), questionData.getUserEnvrironment());
+    HashMap<String, String> question = questionSelect.getQuestion(data, number);
+    HashMap<String, String> response = new HashMap<>();
     response.put("level", "/" + questionData.getUserLevel());
     questionData.setCorrectAnswer(question.get("correct"));
     if (question.get("correct").equals(userChoice)) {
